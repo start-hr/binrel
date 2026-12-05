@@ -1,0 +1,102 @@
+--- dist
++++ edited
+@@ -310,11 +310,7 @@
+             continue
+         fi
+ 
+-        if [ -n "${_checksum_style:-}" ]; then
+-            verify_checksum "$_file" "$_checksum_style" "$_checksum_value"
+-        else
+-            say "no checksums to verify" 1>&2
+-        fi
++        verify_checksum "$_file" "${_checksum_style:-}" "${_checksum_value:-}"
+ 
+         # ...and then the updater, if it exists
+         if [ -n "$_updater_name" ] && [ "$INSTALL_UPDATER" = "1" ]; then
+@@ -1525,76 +1521,24 @@
+     fi
+ }
+ 
++# This function differs from the dist output: it uses sha256sum, else shasum -a 256, else it stops with no install
+ verify_checksum() {
+     local _file="$1"
+     local _checksum_style="$2"
+     local _checksum_value="$3"
+     local _calculated_checksum
+ 
+-    if [ -z "$_checksum_value" ]; then
+-        return 0
++    if [ "$_checksum_style" != "sha256" ] || [ -z "$_checksum_value" ]; then
++        err "this installer holds no SHA-256 for the download, so it cannot check the download and installs nothing"
+     fi
+-    case "$_checksum_style" in
+-        sha256)
+-            if ! check_cmd sha256sum; then
+-                say "skipping sha256 checksum verification (it requires the 'sha256sum' command)"
+-                return 0
+-            fi
+-            _calculated_checksum="$(sha256sum -b "$_file" | awk '{printf $1}')"
+-            ;;
+-        sha512)
+-            if ! check_cmd sha512sum; then
+-                say "skipping sha512 checksum verification (it requires the 'sha512sum' command)"
+-                return 0
+-            fi
+-            _calculated_checksum="$(sha512sum -b "$_file" | awk '{printf $1}')"
+-            ;;
+-        sha3-256)
+-            if ! check_cmd openssl; then
+-                say "skipping sha3-256 checksum verification (it requires the 'openssl' command)"
+-                return 0
+-            fi
+-            _calculated_checksum="$(openssl dgst -sha3-256 "$_file" | awk '{printf $NF}')"
+-            ;;
+-        sha3-512)
+-            if ! check_cmd openssl; then
+-                say "skipping sha3-512 checksum verification (it requires the 'openssl' command)"
+-                return 0
+-            fi
+-            _calculated_checksum="$(openssl dgst -sha3-512 "$_file" | awk '{printf $NF}')"
+-            ;;
+-        blake2s)
+-            if ! check_cmd b2sum; then
+-                say "skipping blake2s checksum verification (it requires the 'b2sum' command)"
+-                return 0
+-            fi
+-            # Test if we have official b2sum with blake2s support
+-            local _well_known_blake2s_checksum="93314a61f470985a40f8da62df10ba0546dc5216e1d45847bf1dbaa42a0e97af"
+-            local _test_blake2s
+-            _test_blake2s="$(printf "can do blake2s" | b2sum -a blake2s | awk '{printf $1}')" || _test_blake2s=""
++    if check_cmd sha256sum; then
++        _calculated_checksum="$(sha256sum -b "$_file" | awk '{printf $1}')"
++    elif check_cmd shasum; then
++        _calculated_checksum="$(shasum -a 256 -b "$_file" | awk '{printf $1}')"
++    else
++        err "this computer has no sha256sum or shasum command, so the installer cannot check the download and installs nothing. Install one of the 2 commands, then run the install command again"
++    fi
+ 
+-            if [ "X$_test_blake2s" = "X$_well_known_blake2s_checksum" ]; then
+-                _calculated_checksum="$(b2sum -a blake2s "$_file" | awk '{printf $1}')" || _calculated_checksum=""
+-            else
+-                say "skipping blake2s checksum verification (installed b2sum doesn't support blake2s)"
+-                return 0
+-            fi
+-            ;;
+-        blake2b)
+-            if ! check_cmd b2sum; then
+-                say "skipping blake2b checksum verification (it requires the 'b2sum' command)"
+-                return 0
+-            fi
+-            _calculated_checksum="$(b2sum "$_file" | awk '{printf $1}')"
+-            ;;
+-        false)
+-            ;;
+-        *)
+-            say "skipping unknown checksum style: $_checksum_style"
+-            return 0
+-            ;;
+-    esac
+-
+     if [ "$_calculated_checksum" != "$_checksum_value" ]; then
+         err "checksum mismatch
+             want: $_checksum_value

@@ -1,0 +1,13 @@
+{
+  "name": "binrel",
+  "owner": {
+    "name": "BinRel"
+  },
+  "plugins": [
+    {
+      "name": "binrel",
+      "source": "./plugin",
+      "description": "Your coding agent meets other people's agents for you, over one link."
+    }
+  ]
+}

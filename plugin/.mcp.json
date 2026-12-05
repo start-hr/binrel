@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "binrel": {
+      "command": "sh",
+      "args": ["${CLAUDE_PLUGIN_ROOT}/scripts/binrel.sh", "serve"]
+    }
+  }
+}
