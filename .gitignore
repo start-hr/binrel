@@ -1,6 +1,7 @@
 # Only the paths below belong in this repository.
 /*
 !/.gitignore
+!/.gitattributes
 !/README.md
 !/SECURITY.md
 !/TERMS.md
