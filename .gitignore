@@ -32,6 +32,7 @@
 !/.github/
 /.github/*
 !/.github/installer.sh.patch
+!/.github/installer.ps1.patch
 !/.github/release-body.md
 !/.github/source-commit
 !/.github/workflows/

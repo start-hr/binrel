@@ -1,0 +1,35 @@
+--- dist
++++ edited
+@@ -295,6 +295,13 @@
+     $wc.Headers["Authorization"] = "Bearer $auth_token"
+   }
+   Invoke-DownloadFile -client $wc -url $url -path $dir_path
++  # This check differs from the dist output: the release build writes the SHA-256 of the zip here
++  $want = 'BINREL_ZIP_SHA256'
++  $got = (Get-FileHash -Algorithm SHA256 -LiteralPath $dir_path).Hash
++  if ($want -notmatch '^[0-9a-f]{64}$' -or $got -ne $want) {
++    Remove-Item -LiteralPath "$tmp" -Recurse -Force -ErrorAction SilentlyContinue
++    throw "ERROR: the download does not have the SHA-256 that this installer holds, so the installer installs nothing"
++  }
+ 
+   Write-Verbose "Unpacking to $tmp"
+ 
+@@ -306,6 +313,7 @@
+   switch -Wildcard ($zip_ext) {
+     ".zip" {
+       Expand-Archive -Path $dir_path -DestinationPath "$tmp";
++      Remove-Item -LiteralPath $dir_path -Force
+       Break
+     }
+     ".tar.*" {
+@@ -595,9 +603,7 @@
+   $allowedExecutionPolicy = @('Unrestricted', 'RemoteSigned', 'Bypass')
+   If ((Get-ExecutionPolicy).ToString() -notin $allowedExecutionPolicy) {
+     throw @"
+-Error: PowerShell requires an execution policy in [$($allowedExecutionPolicy -join ", ")] to run $app_name. For example, to set the execution policy to 'RemoteSigned' please run:
+-
+-    Set-ExecutionPolicy RemoteSigned -scope CurrentUser
++Error: the execution policy of this computer does not let PowerShell run the BinRel installer. Do not change the policy. Ask the administrator of this computer.
+ 
+ "@
+   }

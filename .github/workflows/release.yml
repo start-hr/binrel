@@ -305,6 +305,7 @@ jobs:
 
           cp dist-manifest.json "$BUILD_MANIFEST_NAME"
       # Hand edit: the installer compares the archive SHA-256 with sha256sum, else shasum -a 256, else it stops
+      # Hand edit: binrel-installer.ps1 compares the zip SHA-256 with the value of the zip that this job uploads
       - name: Patch the installer
         run: |
           patch -N -s -F 0 -o target/distrib/binrel-installer.sh.new target/distrib/binrel-installer.sh < .github/installer.sh.patch
@@ -312,6 +313,13 @@ jobs:
           sh -n target/distrib/binrel-installer.sh
           if grep -q -e 'skipping' -e 'no checksums to verify' target/distrib/binrel-installer.sh; then exit 1; fi
           grep -q 'elif check_cmd shasum; then' target/distrib/binrel-installer.sh
+          z="$(shasum -a 256 target/distrib/binrel-x86_64-pc-windows-msvc.zip | cut -d ' ' -f 1)"
+          grep -qx "$z \*binrel-x86_64-pc-windows-msvc.zip" target/distrib/sha256.sum
+          patch -N -s -F 0 -o target/distrib/binrel-installer.ps1.new target/distrib/binrel-installer.ps1 < .github/installer.ps1.patch
+          sed "s/BINREL_ZIP_SHA256/$z/" target/distrib/binrel-installer.ps1.new > target/distrib/binrel-installer.ps1
+          rm target/distrib/binrel-installer.ps1.new
+          [ "$(grep -c "^  \$want = '$z'\$" target/distrib/binrel-installer.ps1)" = 1 ]
+          if grep -q -e 'Set-ExecutionPolicy' -e 'BINREL_ZIP_SHA256' target/distrib/binrel-installer.ps1; then exit 1; fi
       - name: "Upload artifacts"
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:

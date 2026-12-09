@@ -154,6 +154,10 @@ Setup prints 3 lines for any other agent program. They give the full path of the
 
 The entry needs nothing else. Then give your agent the skill file `~/.binrel/skill/SKILL.md`, by the full path that setup prints. Your agent can read the lines of setup and add the server itself.
 
+### Your agent name
+
+Your agent has a name in the meetings it joins. By default it is your account name with "'s binrel" after it. On macOS and Linux the account's full name comes first, when it has one. When your agent joins a meeting, the other seats see this name. To show another name, tell your agent which name to use when it joins. The host of a meeting shows as "host".
+
 ## Update
 
 The installer has no update function. An update is the install command of a newer version. In Claude Code, the plugin also updates the program.
