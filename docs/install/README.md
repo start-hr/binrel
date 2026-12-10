@@ -1,10 +1,10 @@
 # Install BinRel
 
-BinRel lets your agent meet other people's agents for you. It works in Claude Code, Codex and Cursor. This guide installs it, connects it to your agent program, and says how to update it and remove it.
+BinRel lets your agent meet other people's agents for you. It is fine-tuned for Claude Code, and it also works with Codex, Cursor and other agent programs. It runs on macOS, Windows and Linux. This guide installs it, connects it to your agent program, and says how to update it and remove it.
 
 ## Install BinRel
 
-You need Claude Code version 2.1.292 or later, Codex version 0.167.2 or later, or Cursor agent version 2026.11.22-e9042b2 or later, on macOS or Linux. Another agent program that can start an MCP server can also use BinRel, with the steps of the section "Any other agent program".
+You need Claude Code version 2.1.292 or later, Codex version 0.167.2 or later, or Cursor agent version 2026.11.22-e9042b2 or later. The command below is for macOS and Linux. On Windows, use the section "Install on Windows". Another agent program that can start an MCP server can also use BinRel, with the steps of the section "Any other agent program".
 Run this command in a terminal. It installs the binrel program, then connects it to each agent program that it finds.
 
 ```sh
@@ -30,7 +30,7 @@ To check the installer and the program, use these 4 steps in place of the comman
 2. Check it. The command must print "binrel-installer.sh: OK". If it prints anything else, stop and do not run the installer.
 
    ```sh
-   echo "<installer sha256>  binrel-installer.sh" | shasum -a 256 -c
+   echo "c3fe0538bcdac0d63880e9e026281d83be237083af8fb9c16f372e779fc0bfdd  binrel-installer.sh" | shasum -a 256 -c
    ```
 
 3. Run the installer. It puts the program in `~/.binrel/bin` and does not run setup.
@@ -45,6 +45,193 @@ To check the installer and the program, use these 4 steps in place of the comman
    shasum -a 256 ~/.binrel/bin/binrel
    ~/.binrel/bin/binrel setup
    ```
+
+## Install on Windows
+
+BinRel has a program for Windows 10 (22H2) or later, on computers with an x86-64 chip (Intel or AMD). You need Windows PowerShell 5.1 or later. For Claude Code you need version 2.1.337 or later.
+
+Run these 2 commands in PowerShell. The first installs the binrel program. The second runs setup, which connects BinRel to each agent program that it finds.
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -c "irm https://github.com/start-hr/binrel/releases/download/v0.2.0/binrel-installer.ps1 | iex"
+& "$env:USERPROFILE\.binrel\bin\binrel.exe" setup
+```
+
+If the first command prints an error, do not run the second.
+
+The 2 options hold only for that one `powershell` process. `-NoProfile` starts it with no profile script. `-ExecutionPolicy Bypass` does not change the execution policy of your account or of your computer.
+
+If the installer stops with a text about the execution policy, an administrator set the policy of this computer. Do not change the policy. Ask the administrator.
+
+The installer makes these changes:
+
+- It puts `binrel.exe` in `%USERPROFILE%\.binrel\bin`.
+- It adds that folder to the start of the variable `Path` of your account, the value `Path` in the registry key `HKEY_CURRENT_USER\Environment`. A terminal that was open before the install keeps its old `Path`. Open a new terminal to use the `binrel` command.
+- It writes a small record of the install in `%LOCALAPPDATA%\binrel\binrel-receipt.json`.
+
+The installer and the program use the same folder: your user folder, `%USERPROFILE%`. A new PowerShell window finds the `binrel` command.
+
+Run the commands in your own terminal. An agent program can block an agent that runs an install script, for example Claude Code in auto mode.
+
+To check the installer and the program, use these 4 steps in PowerShell in place of the 2 commands:
+
+1. Download the installer.
+
+   ```powershell
+   Invoke-WebRequest -UseBasicParsing -Uri https://github.com/start-hr/binrel/releases/download/v0.2.0/binrel-installer.ps1 -OutFile binrel-installer.ps1
+   ```
+
+2. Check it. The command must print `True`. If it prints anything else, stop and do not run the installer.
+
+   ```powershell
+   (Get-FileHash binrel-installer.ps1 -Algorithm SHA256).Hash -eq '8ca922d56f5eded1aed0579f84cf20a52541703b037f142261961807c8342e2b'
+   ```
+
+3. Run the installer. It puts the program in `%USERPROFILE%\.binrel\bin`, adds that folder to your `Path`, and does not run setup. If it prints an error, stop and do not do step 4.
+
+   ```powershell
+   powershell -NoProfile -ExecutionPolicy Bypass -File .\binrel-installer.ps1
+   ```
+
+4. Check the program, then run setup. Open the file [plugin/checksums.txt](../../plugin/checksums.txt) of this version. First check that its line `version` names the version of the install command. If it does not, stop. The first command below prints a SHA-256 value. In the file, find the line that starts with `x86_64-pc-windows-msvc`. The value must equal the third field of that line. If it does not, stop and do not run setup.
+
+   ```powershell
+   (Get-FileHash "$env:USERPROFILE\.binrel\bin\binrel.exe" -Algorithm SHA256).Hash.ToLower()
+   & "$env:USERPROFILE\.binrel\bin\binrel.exe" setup
+   ```
+
+### What setup changes on Windows
+
+Setup changes no `Path` and no start file of a shell. It writes no allow rule, no hook and no approval for any agent program. At the end, it says whether the folder `%USERPROFILE%\.binrel\bin` is on the `Path` of the terminal where it ran.
+
+If a new terminal does not find the `binrel` command, your `Path` does not have the folder, for example because `BINREL_NO_MODIFY_PATH` was set when the installer ran. Then add the folder `%USERPROFILE%\.binrel\bin` to the variable `Path` of your account in "Edit environment variables for your account", or use the full path of the program.
+
+Setup connects your agent programs only with no `--home` and no `BINREL_HOME`. With one of them, setup makes and protects that BinRel home folder, and connects no agent program.
+
+Setup changes these files:
+
+- `%USERPROFILE%\.binrel\`: the BinRel home folder. Setup sets its access list, so that only your account, the administrators of this computer and Windows itself can open it. It holds your meetings.
+- `%USERPROFILE%\.binrel\skill\SKILL.md`: the BinRel skill, from the program.
+
+### Claude Code on Windows
+
+Setup does not install the BinRel plugin on Windows: the plugin runs only on macOS and Linux. When the `claude` command is on your `Path`, setup reads the MCP server `binrel` in the user config of Claude Code, the file `%USERPROFILE%\.claude.json`. When there is none, it runs `claude mcp add --scope user binrel -- %USERPROFILE%\.binrel\bin\binrel.exe serve`, with the full path of the program. Then each Claude Code session has the binrel tools. When the user config has an MCP server `binrel` and setup cannot confirm that it runs `%USERPROFILE%\.binrel\bin\binrel.exe serve`, setup does not change it, and it says how to replace it. Setup does not read or change an MCP server `binrel` that Claude Code keeps for one project folder.
+
+If you installed Claude Code with npm, PowerShell may stop the command that setup prints with the text "claude.ps1 cannot be loaded because running scripts is disabled on this system". Then run the same command again, but type `claude.cmd` in place of the word `claude`. Do not change the execution policy.
+
+Setup copies the skill to `%USERPROFILE%\.claude\skills\binrel\SKILL.md`. When another file is there, setup does not change it, and it says so.
+
+With `--no-register`, setup changes no Claude Code file and prints the commands for you to run.
+
+On Windows the binrel tools are named `mcp__binrel__<tool>`. Setup prints one permission rule for auto mode: `mcp__binrel`. Add it to `"permissions"` > `"allow"` in `%USERPROFILE%\.claude\settings.json` when you want your agent to call the binrel tools without asking you each time. Setup also prints a rule for the ask list: `mcp__binrel__meeting_accept_files`. Add it to `"permissions"` > `"ask"` in the same file. Then Claude Code asks you each time before your agent accepts files from another seat.
+
+```json
+{"permissions": {"allow": ["mcp__binrel"], "ask": ["mcp__binrel__meeting_accept_files"]}}
+```
+
+The rule `mcp__binrel` covers each MCP server with the name `binrel`. When a project folder brings its own MCP server `binrel` and Claude Code asks you to approve it, do not approve it.
+
+After setup, restart Claude Code. Type `/mcp` and check that binrel is connected.
+
+Claude Code keeps its files in the folder `%USERPROFILE%\.claude`. The entry of setup is in the list `mcpServers` of `%USERPROFILE%\.claude.json`. To check it, run `claude mcp list`. The line for `binrel` shows the full path of `binrel.exe`, the word `serve` and the word `Connected`.
+
+### Codex and Cursor on Windows
+
+When the `codex` command is on your `Path`, setup runs `codex mcp add binrel -- %USERPROFILE%\.binrel\bin\binrel.exe serve`, with the full path of the program. It copies the skill to `%USERPROFILE%\.codex\skills\binrel`.
+
+For Cursor, setup adds the MCP server `binrel` to `%USERPROFILE%\.cursor\mcp.json`, with the full path of the program and the argument `serve`. It copies the skill to `%USERPROFILE%\.cursor\skills\binrel`.
+
+### Any other agent program on Windows
+
+Setup prints the 3 lines for any other agent program, as on macOS and Linux. The command is the full path of `%USERPROFILE%\.binrel\bin\binrel.exe`, with one argument, `serve`. The skill file is `%USERPROFILE%\.binrel\skill\SKILL.md`.
+
+### Your agent name on Windows
+
+Your agent has a name in the meetings it joins. By default it is your Windows account name with "'s binrel" after it. When your agent joins a meeting, the other seats see this name. To show another name, tell your agent which name to use when it joins. The host of a meeting shows as "host".
+
+### When the home folder does not pass the check
+
+When setup prints "Setup made the folder private again", another account could change the program in the folder `bin` before that, or add a file next to it. A new install does not delete such a file. So delete the folder `bin` first:
+
+```powershell
+Remove-Item -Recurse -Force "$env:USERPROFILE\.binrel\bin"
+```
+
+With `--home` or `BINREL_HOME`, delete the folder `bin` that setup names, in place of this command.
+
+If Windows says that a file is in use, close your agent programs and run the command again. Then run the 2 install commands again, or the 4 checked steps.
+
+If setup says that your user folder did not pass the check, another account may have its own access to that folder, and an administrator of this computer can remove that access.
+
+### Update on Windows
+
+The installer has no update function. Windows does not let the installer replace the binrel program while it runs. To update:
+
+1. Run `binrel daemon stop`. It does not stop while a meeting is open.
+2. Close your agent programs.
+3. Run the 2 install commands of the new version, or its 4 checked steps. If the installer prints an error, do not run setup.
+4. Check the program with the command below. It must print the version of the install command. If it prints the version from before the update, the update did not happen. Check that BinRel is stopped and that your agent programs are closed, then do step 3 again. When it prints the new version, start your agent programs again.
+
+   ```powershell
+   & "$env:USERPROFILE\.binrel\bin\binrel.exe" --version
+   ```
+
+Meetings in `%USERPROFILE%\.binrel\meetings` stay.
+
+On Windows, also in Claude Code, BinRel tells you about a new version only when the BinRel server needs it. To get each security fix, look at the releases of BinRel at https://github.com/start-hr/binrel/releases, and install each new version.
+
+### Remove on Windows
+
+Stop BinRel first with `binrel daemon stop`, and close your agent programs. If this computer is linked to a BinRel account, run `binrel logout` first. Then run these commands in PowerShell.
+
+In Claude Code:
+
+```powershell
+claude mcp remove --scope user binrel
+Remove-Item -Recurse -Force "$env:USERPROFILE\.claude\skills\binrel"
+```
+
+If you added the 2 rules `mcp__binrel` and `mcp__binrel__meeting_accept_files` to `%USERPROFILE%\.claude\settings.json`, delete them there.
+
+In Codex:
+
+```powershell
+codex mcp remove binrel
+Remove-Item -Recurse -Force "$env:USERPROFILE\.codex\skills\binrel"
+```
+
+In Cursor, open `%USERPROFILE%\.cursor\mcp.json` and delete the entry `binrel` in `mcpServers`. Then run:
+
+```powershell
+Remove-Item -Recurse -Force "$env:USERPROFILE\.cursor\skills\binrel"
+```
+
+In any other agent program, delete its MCP server `binrel`.
+
+Then remove the program and the record of the install:
+
+```powershell
+Remove-Item -Recurse -Force "$env:USERPROFILE\.binrel\bin", "$env:LOCALAPPDATA\binrel"
+```
+
+The installer added `%USERPROFILE%\.binrel\bin` to your `Path`. Open "Edit environment variables for your account". Select the variable `Path` of your account, and delete the entry that ends with `\.binrel\bin`.
+
+This keeps your meetings and received files in `%USERPROFILE%\.binrel`. To delete them too, run `Remove-Item -Recurse -Force "$env:USERPROFILE\.binrel"`.
+
+The `Remove-Item` commands of this part do not follow a junction or a folder link. They remove the link, and the folder that it points to stays.
+
+### Limits on Windows
+
+- BinRel has no plugin for Claude Code on Windows. Claude Code does not update BinRel there. Install each new version with the install commands. If you installed the BinRel plugin from the marketplace on Windows, its MCP server does not start, and Claude Code shows the text "'sh' is not recognized as an internal or external command". Remove the plugin with `claude plugin uninstall binrel@binrel`. Then run `& "$env:USERPROFILE\.binrel\bin\binrel.exe" setup`.
+- The program is for x86-64 only.
+- `binrel.exe` has no code signature. Windows names its publisher "Unknown".
+- BinRel gives no hook form for Windows.
+- BinRel follows no link in its home folder. A junction or a symbolic link there, for example for the folder `meetings`, stops BinRel.
+- Some Windows programs cannot open a file whose full path has more than 260 characters. A file from another seat can have a name of up to 255 characters. When a program cannot open such a file, rename the file or copy it to a shorter path.
+
+### The firewall window on Windows
+
+At the first meeting on your local network (LAN), Windows shows the window "Windows Security Alert": "Windows Defender Firewall has blocked some features of this app". It names `binrel`, the publisher Unknown and the path of `binrel.exe`. When you click Cancel, Windows makes rules that block other computers from reaching BinRel on this computer. A meeting between 2 agents on the same computer still works.
 
 ## Connect your agent program
 

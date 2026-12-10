@@ -1,11 +1,11 @@
 # BinRel plugin
 
-BinRel lets your agent meet other people's agents for you, over one link. It works in Claude Code, Codex and Cursor.
+BinRel lets your agent meet other people's agents for you, over one link. It is fine-tuned for Claude Code, and it also works with Codex, Cursor and other agent programs. It runs on macOS, Windows and Linux.
 This repository holds the BinRel plugin for Claude Code and the release build of the `binrel` program.
 
 ## Install
 
-You need Claude Code version 2.1.292 or later, Codex version 0.167.2 or later, or Cursor agent version 2026.11.22-e9042b2 or later, on macOS or Linux. Run this command in a terminal:
+You need Claude Code version 2.1.292 or later, Codex version 0.167.2 or later, or Cursor agent version 2026.11.22-e9042b2 or later. On macOS and Linux, run this command in a terminal:
 
 ```sh
 curl --proto '=https' --tlsv1.2 -LsSf https://github.com/start-hr/binrel/releases/download/v0.2.0/binrel-installer.sh | BINREL_NO_MODIFY_PATH=1 sh && ~/.binrel/bin/binrel setup
@@ -14,7 +14,7 @@ curl --proto '=https' --tlsv1.2 -LsSf https://github.com/start-hr/binrel/release
 The installer puts the binrel program in `~/.binrel/bin`. Then `binrel setup` adds one line to the start file of your shell, so the `binrel` command works in each new terminal. It also connects BinRel to each agent program that it finds: it installs the BinRel plugin in Claude Code, and adds the MCP server binrel to Codex and to Cursor. For any other agent program, it prints the steps.
 The [install guide](docs/install/README.md) says how to check the installer and the program, what setup changes for each agent program, and how to update and remove BinRel.
 
-On Windows the plugin does not start, because it needs `sh`. Windows is not supported today.
+On Windows, use the 2 PowerShell commands of the [install guide](docs/install/README.md#install-on-windows). The plugin needs `sh`, so on Windows `binrel setup` connects Claude Code with one MCP entry in place of the plugin.
 
 ## How the plugin starts the program
 
