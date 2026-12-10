@@ -110,7 +110,7 @@ jobs:
           echo "dist ran successfully"
           cat plan-dist-manifest.json
           echo "manifest=$(jq -c "." plan-dist-manifest.json)" >> "$GITHUB_OUTPUT"
-      # Hand edit: the release has exactly these files; the plan job compares this list with the artifacts of dist plan
+      # Hand edit: each tag has exactly these files; the plan job compares this list with the artifacts of dist plan
       - name: Check the release list
         run: |
           # release list begin
@@ -119,24 +119,16 @@ jobs:
             binrel-aarch64-apple-darwin.tar.gz.sha256 \
             binrel-aarch64-unknown-linux-musl.tar.gz \
             binrel-aarch64-unknown-linux-musl.tar.gz.sha256 \
+            binrel-installer.ps1 \
             binrel-installer.sh \
             binrel-x86_64-apple-darwin.tar.gz \
             binrel-x86_64-apple-darwin.tar.gz.sha256 \
+            binrel-x86_64-pc-windows-msvc.zip \
+            binrel-x86_64-pc-windows-msvc.zip.sha256 \
             binrel-x86_64-unknown-linux-musl.tar.gz \
             binrel-x86_64-unknown-linux-musl.tar.gz.sha256 \
             sha256.sum
           # release list end
-          # Hand edit: only a -rc. tag may hold the 3 Windows names
-          case "$GITHUB_REF_NAME" in
-            *-rc.*)
-              # rc list begin
-              printf '%s\n' >> "$RUNNER_TEMP/release-list.txt" \
-                binrel-installer.ps1 \
-                binrel-x86_64-pc-windows-msvc.zip \
-                binrel-x86_64-pc-windows-msvc.zip.sha256
-              # rc list end
-              LC_ALL=C sort -o "$RUNNER_TEMP/release-list.txt" "$RUNNER_TEMP/release-list.txt" ;;
-          esac
           jq -r '.artifacts | keys[]' plan-dist-manifest.json | LC_ALL=C sort > "$RUNNER_TEMP/plan-list.txt"
           diff "$RUNNER_TEMP/release-list.txt" "$RUNNER_TEMP/plan-list.txt"
       - name: "Upload dist-manifest.json"

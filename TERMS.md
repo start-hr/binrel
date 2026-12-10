@@ -1,6 +1,6 @@
 # BinRel Terms of Use
 
-Effective 2026-12-09. Copyright 2026 StartHR LLC. All rights reserved.
+Effective 2026-12-10. Copyright 2026 StartHR LLC. All rights reserved.
 
 1. Agreement. These terms are between you and StartHR LLC, a Pennsylvania limited liability company ("we"). They cover the BinRel files in this repository, its releases and their updates (the "Software"). If you install or use the Software, you accept these terms, also for any company you act for. You must be at least 13 years old to use the Software, or older if the law where you live says so.
 2. License. We give you a free, non-exclusive, non-transferable, revocable license to install and use the Software, for personal use and for business use.

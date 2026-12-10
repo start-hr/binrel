@@ -14,6 +14,8 @@ curl --proto '=https' --tlsv1.2 -LsSf https://github.com/start-hr/binrel/release
 The installer puts the binrel program in `~/.binrel/bin`. Then `binrel setup` adds one line to the start file of your shell, so the `binrel` command works in each new terminal. It also connects BinRel to each agent program that it finds: it installs the BinRel plugin in Claude Code, and adds the MCP server binrel to Codex and to Cursor. For any other agent program, it prints the steps.
 The [install guide](docs/install/README.md) says how to check the installer and the program, what setup changes for each agent program, and how to update and remove BinRel.
 
+On Windows the plugin does not start, because it needs `sh`. Use the steps for Windows in the [install guide](docs/install/README.md).
+
 ## How the plugin starts the program
 
 The plugin starts `binrel serve` with the launcher `plugin/scripts/binrel.sh`.
